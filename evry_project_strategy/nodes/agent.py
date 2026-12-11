@@ -121,18 +121,36 @@ def run_demo():
     robot = Robot(robot_name)
     print(f"Robot : {robot_name} is starting..")
 
-    # Timing
+    Kp, Ki, Kd = 0.5, 0.0, 0.1
+    dt = 0.5
+    integral = 0.0
+    previous = None
+    arrived = False
+    start = 0.0
 
     while not rospy.is_shutdown():
-        # Strategy
         velocity = 0
         angle = 0
         distance = float(robot.getDistanceToFlag())
-        print(f"{robot_name} distance to flag = ", distance)
 
-        # Write here your strategy..
+        
+        if previous is None :
+            previous = distance
+        integral += distance * dt
+        derivative =( distance - previous ) / dt
 
-        # Finishing by publishing the desired speed.
+        if distance < 0.5 or ( distance < 3 and distance > previous ) :
+            arrived = True
+        if not arrived and robot . get_sonar () > 2.0:
+            velocity = Kp * distance + Ki * integral + Kd * derivative
+            velocity = robot . constraint ( velocity )
+        previous = distance
+
+        if not start:
+            start = rospy.get_time()
+        t = rospy.get_time()-start
+        print(f"t = {t:.1f} s, distance = {distance:.2f} m, velocity = {velocity:.2f} m/s")
+
         # DO NOT TOUCH.
         robot.set_speed_angle(velocity, angle)
         rospy.sleep(0.5)
