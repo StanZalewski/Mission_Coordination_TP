@@ -120,7 +120,7 @@ def run_demo():
     robot_name = rospy.get_param("~robot_name")
     robot = Robot(robot_name)
     print(f"Robot : {robot_name} is starting..")
-
+#PID parameters:
     Kp, Ki, Kd = 0.5, 0.0, 0.1
     dt = 0.5
     integral = 0.0
